@@ -1,10 +1,11 @@
-import { useCurrentFrame, useVideoConfig, spring } from "remotion";
+import { useCurrentFrame, useVideoConfig, spring, staticFile } from "remotion";
 
 export const MyFirstTest: React.FC = () => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
 
-  const opacity = spring({
+  // Title: fade + slide up
+  const titleOpacity = spring({
     frame,
     fps,
     config: { damping: 200 },
@@ -20,23 +21,55 @@ export const MyFirstTest: React.FC = () => {
     durationInFrames: 40,
   });
 
+  // Logo: delayed fade in
+  const logoOpacity = spring({
+    frame: frame - 20,
+    fps,
+    config: { damping: 200 },
+    durationInFrames: 30,
+  });
+
+  // Logo: pop (scale overshoot)
+  const logoScale = spring({
+    frame: frame - 20,
+    fps,
+    from: 0.4,
+    to: 1,
+    config: { damping: 60, stiffness: 280, mass: 0.6 },
+    durationInFrames: 40,
+  });
+
   return (
     <div
       style={{
         flex: 1,
         display: "flex",
+        flexDirection: "column",
         alignItems: "center",
         justifyContent: "center",
+        gap: 48,
         background: "linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%)",
       }}
     >
+      {/* Logo with fade + pop */}
+      <img
+        src={staticFile("tbs-logo.png")}
+        alt="The Branded Story"
+        style={{
+          width: 360,
+          opacity: logoOpacity,
+          transform: `scale(${logoScale})`,
+        }}
+      />
+
+      {/* Animated title */}
       <h1
         style={{
           fontFamily: "sans-serif",
           fontSize: 80,
           fontWeight: 800,
-          color: "white",
-          opacity,
+          color: "yellow",
+          opacity: titleOpacity,
           transform: `translateY(${translateY}px)`,
           margin: 0,
           textAlign: "center",
